@@ -8,10 +8,12 @@ import java.awt.Image;
 public class GamePanel extends JPanel {
 
     private Image background;
+    private IICT iict;
 
     public GamePanel() {
         ImageIcon icon = new ImageIcon("E:\\Atikur\\Java\\Game_Project\\Images\\Background.png");
         background = icon.getImage();
+        iict = new IICT();
     }
 
     @Override
@@ -24,5 +26,7 @@ public class GamePanel extends JPanel {
                 getWidth(),
                 getHeight(),
                 this);
+                
+                iict.draw(g,this);
     }
 }
