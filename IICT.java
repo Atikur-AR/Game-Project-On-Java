@@ -9,8 +9,8 @@ public class IICT {
 
     private Image buildingImage;
 
-    private int x = 306;
-    private int y = 14;
+    private int x;
+    private int y;
     private int width = 350;
     private int height = 170;
 
@@ -19,6 +19,12 @@ public class IICT {
         ImageIcon icon = new ImageIcon("E:\\Atikur\\Java\\Game_Project\\Images\\IICT.png");
 
         buildingImage = icon.getImage();
+    }
+
+    public void setPosition(int x, int y) {
+
+        this.x = x;
+        this.y = y;
     }
 
     public void draw(Graphics g, ImageObserver observer) {
