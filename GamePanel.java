@@ -4,137 +4,170 @@ import javax.swing.JPanel;
 import javax.swing.ImageIcon;
 import javax.swing.Timer;
 import javax.swing.AbstractAction;
+import javax.swing.KeyStroke;
+
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Image;
+
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
-import javax.swing.KeyStroke;
 
 public class GamePanel extends JPanel {
 
-    private Image background;
-    private IICT iict;
-    private Student student;
+        private Image background;
 
-    private final int GAME_WIDTH = 1000;
-    private final int GAME_HEIGHT = 560;
+        private IICT iict;
+        private Student student;
 
-    private Timer gameTimer;
+        private final int GAME_WIDTH = 1000;
+        private final int GAME_HEIGHT = 560;
 
-    public GamePanel() {
+        private Timer gameTimer;
 
-        ImageIcon icon = new ImageIcon("E:\\Atikur\\Java\\Game_Project\\Images\\Background.png");
-        background = icon.getImage();
+        // Constructor
+        public GamePanel() {
 
-        iict = new IICT();
-        student = new Student();
+                ImageIcon icon = new ImageIcon(
+                                "E:\\Atikur\\Java\\Game_Project\\Images\\Background.png");
 
-        iict.setPosition(306, 14);
-        student.setPosition(450, 120);
+                background = icon.getImage();
 
-        student.setGameBounds(GAME_WIDTH, GAME_HEIGHT);
+                iict = new IICT();
+                student = new Student();
 
-        setFocusable(true);
+                // Initial Position
+                iict.setPosition(306, 14);
+                student.setPosition(450, 120);
 
-        setupMovementKeys();
+                // Set Student Boundary
+                student.setGameBounds(GAME_WIDTH, GAME_HEIGHT);
 
-        gameTimer = new Timer(16, e -> {
-            student.update();
-            repaint();
-        });
+                // Keyboard Input
+                setFocusable(true);
 
-        gameTimer.start();
-    }
+                setupMovementKeys();
 
-    private void setupMovementKeys() {
+                // Game Loop
+                gameTimer = new Timer(16, e -> {
 
-        bindKey(KeyEvent.VK_W, "moveUpW",
-                () -> student.setMovingUp(true),
-                () -> student.setMovingUp(false));
+                        student.update();
 
-        bindKey(KeyEvent.VK_S, "moveDownS",
-                () -> student.setMovingDown(true),
-                () -> student.setMovingDown(false));
+                        repaint();
+                });
 
-        bindKey(KeyEvent.VK_A, "moveLeftA",
-                () -> student.setMovingLeft(true),
-                () -> student.setMovingLeft(false));
+                gameTimer.start();
+        }
 
-        bindKey(KeyEvent.VK_D, "moveRightD",
-                () -> student.setMovingRight(true),
-                () -> student.setMovingRight(false));
+        // Setup Movement Keys
+        private void setupMovementKeys() {
 
-        bindKey(KeyEvent.VK_UP, "moveUpArrow",
-                () -> student.setMovingUp(true),
-                () -> student.setMovingUp(false));
+                // W, A, S, D
 
-        bindKey(KeyEvent.VK_DOWN, "moveDownArrow",
-                () -> student.setMovingDown(true),
-                () -> student.setMovingDown(false));
+                bindKey(KeyEvent.VK_W, "moveUpW",
+                                () -> student.setMovingUp(true),
+                                () -> student.setMovingUp(false));
 
-        bindKey(KeyEvent.VK_LEFT, "moveLeftArrow",
-                () -> student.setMovingLeft(true),
-                () -> student.setMovingLeft(false));
+                bindKey(KeyEvent.VK_S, "moveDownS",
+                                () -> student.setMovingDown(true),
+                                () -> student.setMovingDown(false));
 
-        bindKey(KeyEvent.VK_RIGHT, "moveRightArrow",
-                () -> student.setMovingRight(true),
-                () -> student.setMovingRight(false));
-    }
+                bindKey(KeyEvent.VK_A, "moveLeftA",
+                                () -> student.setMovingLeft(true),
+                                () -> student.setMovingLeft(false));
 
-    private void bindKey(int keyCode, String name,
-            Runnable pressedAction,
-            Runnable releasedAction) {
+                bindKey(KeyEvent.VK_D, "moveRightD",
+                                () -> student.setMovingRight(true),
+                                () -> student.setMovingRight(false));
 
-        String pressedKey = name + "Pressed";
-        String releasedKey = name + "Released";
+                // Arrow Keys
 
-        getInputMap(WHEN_IN_FOCUSED_WINDOW).put(
-                KeyStroke.getKeyStroke(keyCode, 0, false),
-                pressedKey);
+                bindKey(KeyEvent.VK_UP, "moveUpArrow",
+                                () -> student.setMovingUp(true),
+                                () -> student.setMovingUp(false));
 
-        getActionMap().put(pressedKey, new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                pressedAction.run();
-            }
-        });
+                bindKey(KeyEvent.VK_DOWN, "moveDownArrow",
+                                () -> student.setMovingDown(true),
+                                () -> student.setMovingDown(false));
 
-        getInputMap(WHEN_IN_FOCUSED_WINDOW).put(
-                KeyStroke.getKeyStroke(keyCode, 0, true),
-                releasedKey);
+                bindKey(KeyEvent.VK_LEFT, "moveLeftArrow",
+                                () -> student.setMovingLeft(true),
+                                () -> student.setMovingLeft(false));
 
-        getActionMap().put(releasedKey, new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                releasedAction.run();
-            }
-        });
-    }
+                bindKey(KeyEvent.VK_RIGHT, "moveRightArrow",
+                                () -> student.setMovingRight(true),
+                                () -> student.setMovingRight(false));
+        }
 
-    @Override
-    protected void paintComponent(Graphics g) {
+        // Reusable Key Binding Method
+        private void bindKey(
+                        int keyCode,
+                        String name,
+                        Runnable pressedAction,
+                        Runnable releasedAction) {
 
-        super.paintComponent(g);
+                String pressedKey = name + "Pressed";
+                String releasedKey = name + "Released";
 
-        g.drawImage(
-                background,
-                0,
-                0,
-                getWidth(),
-                getHeight(),
-                this);
+                // Key Press Binding
+                getInputMap(WHEN_IN_FOCUSED_WINDOW).put(
+                                KeyStroke.getKeyStroke(keyCode, 0, false),
+                                pressedKey);
 
-        Graphics2D g2 = (Graphics2D) g.create();
+                getActionMap().put(pressedKey, new AbstractAction() {
 
-        double scaleX = (double) getWidth() / GAME_WIDTH;
-        double scaleY = (double) getHeight() / GAME_HEIGHT;
+                        @Override
+                        public void actionPerformed(ActionEvent e) {
 
-        g2.scale(scaleX, scaleY);
+                                pressedAction.run();
+                        }
+                });
 
-        iict.draw(g2, this);
-        student.draw(g2, this);
+                // Key Release Binding
+                getInputMap(WHEN_IN_FOCUSED_WINDOW).put(
+                                KeyStroke.getKeyStroke(keyCode, 0, true),
+                                releasedKey);
 
-        g2.dispose();
-    }
+                getActionMap().put(releasedKey, new AbstractAction() {
+
+                        @Override
+                        public void actionPerformed(ActionEvent e) {
+
+                                releasedAction.run();
+                        }
+                });
+        }
+
+        // Draw Game
+        @Override
+        protected void paintComponent(Graphics g) {
+
+                super.paintComponent(g);
+
+                // Draw Background
+                g.drawImage(
+                                background,
+                                0,
+                                0,
+                                getWidth(),
+                                getHeight(),
+                                this);
+
+                // Create Graphics2D
+                Graphics2D g2 = (Graphics2D) g.create();
+
+                // Calculate Scaling
+                double scaleX = (double) getWidth() / GAME_WIDTH;
+                double scaleY = (double) getHeight() / GAME_HEIGHT;
+
+                g2.scale(scaleX, scaleY);
+
+                // Draw Objects
+                iict.draw(g2, this);
+
+                student.draw(g2, this);
+
+                // Dispose Graphics
+                g2.dispose();
+        }
 }
