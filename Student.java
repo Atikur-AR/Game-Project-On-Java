@@ -1,36 +1,23 @@
-
 package Game_Project;
 
 import javax.swing.ImageIcon;
 
 import java.awt.Graphics;
 import java.awt.Image;
-import java.awt.image.ImageObserver;
+import java.awt.Component;
 
 public class Student {
 
-    // Direction Images
-
-    private Image studentFrontImage;
-    private Image studentBackImage;
-    private Image studentLeftImage;
-    private Image studentRightImage;
-
-    // Student Position
-    
     private double x;
     private double y;
 
-    // Student Size
+    private int width = 60;
+    private int height = 90;
 
-    private final int width = 60;
-    private final int height = 90;
+    private double speed = 2.0;
 
-    // Movement Speed
-
-    private final double speed = 2.0;
-
-    // Movement States
+    private int gameWidth;
+    private int gameHeight;
 
     private boolean movingUp;
     private boolean movingDown;
@@ -39,212 +26,251 @@ public class Student {
 
     private boolean isMoving;
 
-    // Game Boundary
-
-    private int gameWidth;
-    private int gameHeight;
-
-    // Facing Direction
-
     private enum Direction {
-        UP,
-        DOWN,
-        LEFT,
-        RIGHT
+        UP, DOWN, LEFT, RIGHT
     }
 
     private Direction facingDirection = Direction.DOWN;
 
-    // Walking Animation
+    // Static Images
+    private Image frontImage;
+    private Image backImage;
+    private Image leftImage;
+    private Image rightImage;
 
-    private long animationTime = 0;
+    // Walking Animations
+    private Animation frontAnimation;
+    private Animation backAnimation;
+    private Animation leftAnimation;
+    private Animation rightAnimation;
 
-    private final int animationCycle = 240;
+    private long lastUpdateTime;
 
-    private final double bounceHeight = 3.0;
-
-    // Constructor
+    private final String BASE_PATH = "E:\\Atikur\\Java\\Game_Project\\Images\\";
 
     public Student() {
 
-        studentFrontImage = new ImageIcon(
-                "E:\\Atikur\\Java\\Game_Project\\Images\\Student_Front_View.png").getImage();
+        // Load Static Images
+        frontImage = loadImage("Student_Front_View.png");
+        backImage = loadImage("Student_Back_View.png");
+        leftImage = loadImage("Student_Left_View.png");
+        rightImage = loadImage("Student_Right_View.png");
 
-        studentBackImage = new ImageIcon(
-                "E:\\Atikur\\Java\\Game_Project\\Images\\Student_Back_View.png").getImage();
+        // Front Animation
+        frontAnimation = new Animation(
+                new Image[] {
+                        loadImage("Walking\\Front\\Frame_1.png"),
+                        loadImage("Walking\\Front\\Frame_2.png")
+                },
+                120);
 
-        studentLeftImage = new ImageIcon(
-                "E:\\Atikur\\Java\\Game_Project\\Images\\Student_Left_View.png").getImage();
+        // Back Animation
+        backAnimation = new Animation(
+                new Image[] {
+                        loadImage("Walking\\Back\\Frame_1.png"),
+                        loadImage("Walking\\Back\\Frame_2.png")
+                },
+                120);
 
-        studentRightImage = new ImageIcon(
-                "E:\\Atikur\\Java\\Game_Project\\Images\\Student_Right_View.png").getImage();
+        // Left Animation
+        leftAnimation = new Animation(
+                new Image[] {
+                        loadImage("Walking\\Left\\Frame_1.png"),
+                        loadImage("Walking\\Left\\Frame_2.png")
+                },
+                120);
+
+        // Right Animation
+        rightAnimation = new Animation(
+                new Image[] {
+                        loadImage("Walking\\Right\\Frame_1.png"),
+                        loadImage("Walking\\Right\\Frame_2.png")
+                },
+                120);
+
+        lastUpdateTime = System.nanoTime();
     }
 
-    // Set Initial Position
+    private Image loadImage(String fileName) {
 
-    public void setPosition(int x, int y) {
+        ImageIcon icon = new ImageIcon(BASE_PATH + fileName);
+
+        return icon.getImage();
+    }
+
+    public void setPosition(double x, double y) {
 
         this.x = x;
         this.y = y;
     }
 
-    // Set Game Boundary
+    public void setGameBounds(int width, int height) {
 
-    public void setGameBounds(int gameWidth, int gameHeight) {
-
-        this.gameWidth = gameWidth;
-        this.gameHeight = gameHeight;
+        this.gameWidth = width;
+        this.gameHeight = height;
     }
 
-    // Movement Control Methods
+    // Movement Controls
 
-    public void setMovingUp(boolean moving) {
+    public void setMovingUp(boolean value) {
 
-        movingUp = moving;
+        movingUp = value;
 
-        if (moving) {
+        if (value) {
             facingDirection = Direction.UP;
         }
     }
 
-    public void setMovingDown(boolean moving) {
+    public void setMovingDown(boolean value) {
 
-        movingDown = moving;
+        movingDown = value;
 
-        if (moving) {
+        if (value) {
             facingDirection = Direction.DOWN;
         }
     }
 
-    public void setMovingLeft(boolean moving) {
+    public void setMovingLeft(boolean value) {
 
-        movingLeft = moving;
+        movingLeft = value;
 
-        if (moving) {
+        if (value) {
             facingDirection = Direction.LEFT;
         }
     }
 
-    public void setMovingRight(boolean moving) {
+    public void setMovingRight(boolean value) {
 
-        movingRight = moving;
+        movingRight = value;
 
-        if (moving) {
+        if (value) {
             facingDirection = Direction.RIGHT;
         }
     }
 
-    // Update Student
-
     public void update() {
+
+        // Calculate elapsed time
+        long currentTime = System.nanoTime();
+
+        long deltaTime = (currentTime - lastUpdateTime) / 1_000_000;
+
+        lastUpdateTime = currentTime;
 
         double dx = 0;
         double dy = 0;
 
-        // Calculate Movement Direction
-
+        // Calculate Movement
         if (movingUp) {
-            dy -= 1;
+            dy -= speed;
         }
 
         if (movingDown) {
-            dy += 1;
+            dy += speed;
         }
 
         if (movingLeft) {
-            dx -= 1;
+            dx -= speed;
         }
 
         if (movingRight) {
-            dx += 1;
+            dx += speed;
         }
 
         // Normalize Diagonal Movement
+        if (dx != 0 && dy != 0) {
 
-        double distance = Math.sqrt(dx * dx + dy * dy);
+            double diagonalSpeed = speed / Math.sqrt(2);
 
-        if (distance != 0) {
-
-            dx = (dx / distance) * speed;
-            dy = (dy / distance) * speed;
+            dx = dx > 0 ? diagonalSpeed : -diagonalSpeed;
+            dy = dy > 0 ? diagonalSpeed : -diagonalSpeed;
         }
 
         // Update Position
-
         x += dx;
         y += dy;
 
-        // Apply Game Boundary
-
+        // Keep Student Inside Game Window
         x = Math.max(0, Math.min(x, gameWidth - width));
-
         y = Math.max(0, Math.min(y, gameHeight - height));
 
-        // Check Actual Movement
+        // Check Movement Status
+        isMoving = dx != 0 || dy != 0;
 
-        isMoving = (dx != 0 || dy != 0);
-
+        // Update Animation
         if (isMoving) {
 
-            animationTime += 16;
-
-            animationTime %= animationCycle;
+            getCurrentAnimation().update(deltaTime);
 
         } else {
 
-            animationTime = 0;
+            resetAllAnimations();
         }
     }
 
-    // Get Current Image
-
-    private Image getCurrentImage() {
+    private Animation getCurrentAnimation() {
 
         switch (facingDirection) {
 
             case UP:
-                return studentBackImage;
+                return backAnimation;
 
             case DOWN:
-                return studentFrontImage;
+                return frontAnimation;
 
             case LEFT:
-                return studentLeftImage;
+                return leftAnimation;
 
             case RIGHT:
-                return studentRightImage;
+                return rightAnimation;
 
             default:
-                return studentFrontImage;
+                return frontAnimation;
         }
     }
 
-    // Calculate Walking Animation
+    private void resetAllAnimations() {
 
-    private double getWalkingOffset() {
-
-        if (!isMoving) {
-            return 0;
-        }
-
-        double angle = (animationTime * 2.0 * Math.PI)
-                / animationCycle;
-
-        return -Math.sin(angle) * bounceHeight;
+        frontAnimation.reset();
+        backAnimation.reset();
+        leftAnimation.reset();
+        rightAnimation.reset();
     }
 
-    // Draw Student
+    private Image getCurrentImage() {
 
-    public void draw(Graphics g, ImageObserver observer) {
+        if (isMoving) {
+
+            return getCurrentAnimation().getCurrentFrame();
+        }
+
+        switch (facingDirection) {
+
+            case UP:
+                return backImage;
+
+            case DOWN:
+                return frontImage;
+
+            case LEFT:
+                return leftImage;
+
+            case RIGHT:
+                return rightImage;
+
+            default:
+                return frontImage;
+        }
+    }
+
+    public void draw(Graphics g, Component observer) {
 
         Image currentImage = getCurrentImage();
-
-        int drawY = (int) Math.round(y + getWalkingOffset());
 
         g.drawImage(
                 currentImage,
                 (int) x,
-                drawY,
+                (int) y,
                 width,
                 height,
                 observer);
