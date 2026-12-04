@@ -9,9 +9,11 @@ import javax.swing.KeyStroke;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Image;
+import java.awt.Color;
 
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
+import java.awt.Point;
 
 public class GamePanel extends JPanel {
 
@@ -19,6 +21,9 @@ public class GamePanel extends JPanel {
 
         private IICT iict;
         private Student student;
+        private Enemy[] enemies;
+        private Path leftPath;
+        private Path rightPath;
 
         private final int GAME_WIDTH = 1000;
         private final int GAME_HEIGHT = 560;
@@ -35,6 +40,29 @@ public class GamePanel extends JPanel {
 
                 iict = new IICT();
                 student = new Student();
+
+                // Create Left Path
+                leftPath = new Path(
+                                new Point(170, 553),
+                                new Point(197, 387),
+                                new Point(220, 299),
+                                new Point(359, 210),
+                                new Point(450, 160));
+
+                // Create Right Path
+                rightPath = new Path(
+                                new Point(1005, 518),
+                                new Point(900, 437),
+                                new Point(846, 330),
+                                new Point(789, 283),
+                                new Point(730, 268),
+                                new Point(695, 250),
+                                new Point(595, 185),
+                                new Point(508, 161));
+
+                enemies = new Enemy[2];
+                enemies[0] = new Enemy(leftPath);
+                enemies[1] = new Enemy(rightPath);
 
                 // Initial Position
                 iict.setPosition(306, 14);
@@ -53,10 +81,43 @@ public class GamePanel extends JPanel {
 
                         student.update();
 
+                        for (Enemy enemy : enemies) {
+                                enemy.update();
+                        }
+
                         repaint();
                 });
-
                 gameTimer.start();
+        }
+        
+        // Draw Path for Debugging
+        private void drawPathDebug(Graphics2D g2, Path path) {
+
+                g2.setColor(Color.RED);
+
+                for (int i = 0; i < path.getPointCount(); i++) {
+
+                        Point current = path.getPoint(i);
+
+                        // Draw Waypoint
+                        g2.fillOval(
+                                        current.x - 5,
+                                        current.y - 5,
+                                        10,
+                                        10);
+
+                        // Draw Line to Next Waypoint
+                        if (i < path.getPointCount() - 1) {
+
+                                Point next = path.getPoint(i + 1);
+
+                                g2.drawLine(
+                                                current.x,
+                                                current.y,
+                                                next.x,
+                                                next.y);
+                        }
+                }
         }
 
         // Setup Movement Keys
@@ -163,7 +224,17 @@ public class GamePanel extends JPanel {
                 g2.scale(scaleX, scaleY);
 
                 // Draw Objects
+                // Draw Objects
                 iict.draw(g2, this);
+
+                // Draw Path Debug
+                drawPathDebug(g2, leftPath);
+                drawPathDebug(g2, rightPath);
+
+                // Draw Enemies
+                for (Enemy enemy : enemies) {
+                        enemy.draw(g2, this);
+                }
 
                 student.draw(g2, this);
 
