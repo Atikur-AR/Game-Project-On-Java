@@ -1,117 +1,120 @@
 package Game_Project;
 
 import javax.swing.ImageIcon;
-import java.awt.Graphics2D;
+
+import java.awt.Graphics;
 import java.awt.Image;
-import java.awt.Component;
-import java.awt.Color;
-import java.awt.Font;
-import java.awt.FontMetrics;
-import java.awt.Rectangle;
+import java.awt.Point;
+import java.awt.image.ImageObserver;
 
 public class Enemy {
 
-    // Enemy Information
-    private String name;
-    private Image image;
+    // Enemy Images
+    private Image[] walkingFrames;
 
     // Enemy Position
     private double x;
     private double y;
 
     // Enemy Size
-    private int width;
-    private int height;
+    private final int width = 60;
+    private final int height = 90;
+
+    // Enemy Movement
+    private final double speed = 1;
+
+    // Path Information
+    private final Path path;
+    private int currentPointIndex = 1;
+
+    private boolean reachedDestination = false;
+
+    // Animation Information
+    private int currentFrame = 0;
+    private int animationCounter = 0;
+
+    private final int frameDuration = 250;
 
     // Constructor
-    public Enemy(
-            String name,
-            String imagePath,
-            double x,
-            double y,
-            int width,
-            int height) {
+    public Enemy(Path path) {
 
-        this.name = name;
-        this.x = x;
-        this.y = y;
-        this.width = width;
-        this.height = height;
+        this.path = path;
 
-        ImageIcon icon = new ImageIcon(imagePath);
+        // Load Walking Frames
+        walkingFrames = new Image[2];
 
-        if (icon.getIconWidth() > 0) {
-            image = icon.getImage();
+        walkingFrames[0] = new ImageIcon(
+                "E:\\Atikur\\Java\\Game_Project\\Images\\Enemy_Back_1.png").getImage();
+
+        walkingFrames[1] = new ImageIcon(
+                "E:\\Atikur\\Java\\Game_Project\\Images\\Enemy_Back_2.png").getImage();
+
+        // Set Initial Position
+        Point startPoint = path.getPoint(0);
+
+        x = startPoint.x;
+        y = startPoint.y;
+    }
+
+    // Update Enemy
+    public void update() {
+
+        // Stop if destination is reached
+        if (reachedDestination) {
+            return;
+        }
+
+        // Get Next Waypoint
+        Point target = path.getPoint(currentPointIndex);
+
+        // Calculate Distance
+        double dx = target.x - x;
+        double dy = target.y - y;
+
+        double distance = Math.sqrt(dx * dx + dy * dy);
+
+        // Check whether Enemy reached the waypoint
+        if (distance <= speed) {
+
+            x = target.x;
+            y = target.y;
+
+            currentPointIndex++;
+
+            // Check final destination
+            if (currentPointIndex >= path.getPointCount()) {
+
+                reachedDestination = true;
+                return;
+            }
+
         } else {
-            System.out.println("Enemy image not found: " + imagePath);
+
+            // Move towards the target waypoint
+            x += (dx / distance) * speed;
+            y += (dy / distance) * speed;
+        }
+
+        // Update Walking Animation
+        animationCounter += 16;
+
+        if (animationCounter >= frameDuration) {
+
+            currentFrame = (currentFrame + 1) % walkingFrames.length;
+
+            animationCounter = 0;
         }
     }
 
     // Draw Enemy
-    public void draw(Graphics2D g, Component observer) {
+    public void draw(Graphics g, ImageObserver observer) {
 
-        Graphics2D g2 = (Graphics2D) g.create();
-
-        // Draw Enemy Image
-        if (image != null) {
-            g2.drawImage(
-                    image,
-                    (int) x,
-                    (int) y,
-                    width,
-                    height,
-                    observer);
-        } else {
-            g2.setColor(Color.GRAY);
-            g2.fillRoundRect(
-                    (int) x,
-                    (int) y,
-                    width,
-                    height,
-                    15,
-                    15);
-        }
-
-        // Draw Enemy Name
-        g2.setFont(new Font("Arial", Font.BOLD, 14));
-
-        FontMetrics metrics = g2.getFontMetrics();
-
-        int nameWidth = metrics.stringWidth(name);
-
-        int nameX = (int) (x + (width - nameWidth) / 2);
-        int nameY = (int) y - 8;
-
-        g2.setColor(Color.WHITE);
-        g2.drawString(name, nameX, nameY);
-
-        g2.dispose();
-    }
-
-    // Change Enemy Position
-    public void setPosition(double x, double y) {
-        this.x = x;
-        this.y = y;
-    }
-
-    // Get Enemy Position and Size
-    public Rectangle getBounds() {
-        return new Rectangle(
-                (int) x,
-                (int) y,
+        g.drawImage(
+                walkingFrames[currentFrame],
+                (int) (x - width / 2.0),
+                (int) (y - height),
                 width,
-                height);
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public double getX() {
-        return x;
-    }
-
-    public double getY() {
-        return y;
+                height,
+                observer);
     }
 }
