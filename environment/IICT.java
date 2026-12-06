@@ -1,4 +1,4 @@
-package Game_Project;
+package Game_Project.environment;
 
 import javax.swing.ImageIcon;
 import java.awt.Graphics;

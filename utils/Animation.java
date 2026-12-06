@@ -1,4 +1,4 @@
-package Game_Project;
+package Game_Project.utils;
 
 import java.awt.Image;
 

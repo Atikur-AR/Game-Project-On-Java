@@ -1,5 +1,5 @@
 
-package Game_Project;
+package Game_Project.environment;
 
 import java.awt.Point;
 

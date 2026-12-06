@@ -1,7 +1,8 @@
-package Game_Project;
+package Game_Project.character;
+
+import Game_Project.environment.Path;
 
 import javax.swing.ImageIcon;
-
 import java.awt.Graphics;
 import java.awt.Image;
 import java.awt.Point;
