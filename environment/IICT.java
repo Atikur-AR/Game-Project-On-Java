@@ -1,9 +1,10 @@
 package Game_Project.environment;
 
-import javax.swing.ImageIcon;
 import java.awt.Graphics;
 import java.awt.Image;
 import java.awt.image.ImageObserver;
+
+import Game_Project.assets.ImageManager;
 
 public class IICT {
 
@@ -16,9 +17,8 @@ public class IICT {
 
     public IICT() {
 
-        ImageIcon icon = new ImageIcon("E:\\Atikur\\Java\\Game_Project\\Images\\IICT.png");
-
-        buildingImage = icon.getImage();
+        buildingImage = ImageManager.loadImage(
+                "E:\\Atikur\\Java\\Game_Project\\Images\\IICT.png");
     }
 
     public void setPosition(int x, int y) {

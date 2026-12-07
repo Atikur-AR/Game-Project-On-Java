@@ -1,7 +1,6 @@
 package Game_Project.character;
 
-import javax.swing.ImageIcon;
-
+import Game_Project.assets.ImageManager;
 import Game_Project.utils.Animation;
 
 import java.awt.Graphics;
@@ -95,9 +94,7 @@ public class Student {
 
     private Image loadImage(String fileName) {
 
-        ImageIcon icon = new ImageIcon(BASE_PATH + fileName);
-
-        return icon.getImage();
+        return ImageManager.loadImage(BASE_PATH + fileName);
     }
 
     public void setPosition(double x, double y) {
@@ -277,4 +274,35 @@ public class Student {
                 height,
                 observer);
     }
+
+public Projectile createProjectile() {
+
+    double dx = 0;
+    double dy = 0;
+
+    switch (facingDirection) {
+
+        case UP:
+            dy = -1;
+            break;
+
+        case DOWN:
+            dy = 1;
+            break;
+
+        case LEFT:
+            dx = -1;
+            break;
+
+        case RIGHT:
+            dx = 1;
+            break;
+    }
+
+    double startX = x + width / 2.0;
+    double startY = y + height / 2.0;
+
+    return new Projectile(startX, startY, dx, dy);
+}
+
 }

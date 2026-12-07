@@ -1,8 +1,8 @@
 package Game_Project.character;
 
 import Game_Project.environment.Path;
+import Game_Project.assets.ImageManager;
 
-import javax.swing.ImageIcon;
 import java.awt.Graphics;
 import java.awt.Image;
 import java.awt.Point;
@@ -44,11 +44,11 @@ public class Enemy {
         // Load Walking Frames
         walkingFrames = new Image[2];
 
-        walkingFrames[0] = new ImageIcon(
-                "E:\\Atikur\\Java\\Game_Project\\Images\\Enemy_Back_1.png").getImage();
+        walkingFrames[0] = ImageManager.loadImage(
+                "E:\\Atikur\\Java\\Game_Project\\Images\\Enemy_Back_1.png");
 
-        walkingFrames[1] = new ImageIcon(
-                "E:\\Atikur\\Java\\Game_Project\\Images\\Enemy_Back_2.png").getImage();
+        walkingFrames[1] = ImageManager.loadImage(
+                "E:\\Atikur\\Java\\Game_Project\\Images\\Enemy_Back_2.png");
 
         // Set Initial Position
         Point startPoint = path.getPoint(0);
