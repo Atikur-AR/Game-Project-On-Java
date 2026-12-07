@@ -13,10 +13,12 @@ public class IICT {
 
     private int x;
     private int y;
+
     private int width = 350;
     private int height = 170;
 
     private int health = 100;
+    private final int MAX_HEALTH = 100;
 
     public IICT() {
 
@@ -29,22 +31,6 @@ public class IICT {
         this.y = y;
     }
 
-    public void takeDamage(int damage) {
-        health -= damage;
-
-        if (health < 0) {
-            health = 0;
-        }
-    }
-
-    public int getHealth() {
-        return health;
-    }
-
-    public void resetHealth() {
-        health = 100;
-    }
-
     public void draw(Graphics g, ImageObserver observer) {
 
         g.drawImage(
@@ -54,5 +40,21 @@ public class IICT {
                 width,
                 height,
                 observer);
+    }
+
+    public void takeDamage(int damage) {
+        health = Math.max(0, health - damage);
+    }
+
+    public int getHealth() {
+        return health;
+    }
+
+    public int getMaxHealth() {
+        return MAX_HEALTH;
+    }
+
+    public void resetHealth() {
+        health = MAX_HEALTH;
     }
 }
