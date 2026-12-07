@@ -1,3 +1,4 @@
+
 package Game_Project.character;
 
 import Game_Project.assets.ImageManager;
@@ -26,6 +27,7 @@ public class Student {
     private boolean movingRight;
 
     private boolean isMoving;
+    private boolean shooting;
 
     private enum Direction {
         UP, DOWN, LEFT, RIGHT
@@ -33,13 +35,16 @@ public class Student {
 
     private Direction facingDirection = Direction.DOWN;
 
-    // Static Images
     private Image frontImage;
     private Image backImage;
     private Image leftImage;
     private Image rightImage;
 
-    // Walking Animations
+    private Image frontGunImage;
+    private Image backGunImage;
+    private Image leftGunImage;
+    private Image rightGunImage;
+
     private Animation frontAnimation;
     private Animation backAnimation;
     private Animation leftAnimation;
@@ -51,13 +56,16 @@ public class Student {
 
     public Student() {
 
-        // Load Static Images
         frontImage = loadImage("Student_Front_View.png");
         backImage = loadImage("Student_Back_View.png");
         leftImage = loadImage("Student_Left_View.png");
         rightImage = loadImage("Student_Right_View.png");
 
-        // Front Animation
+        frontGunImage = loadImage("Student_Front_Gun.png");
+        backGunImage = loadImage("Student_Back_Gun.png");
+        leftGunImage = loadImage("Student_Left_Gun.png");
+        rightGunImage = loadImage("Student_Right_Gun.png");
+
         frontAnimation = new Animation(
                 new Image[] {
                         loadImage("Walking\\Front\\Frame_1.png"),
@@ -65,7 +73,6 @@ public class Student {
                 },
                 120);
 
-        // Back Animation
         backAnimation = new Animation(
                 new Image[] {
                         loadImage("Walking\\Back\\Frame_1.png"),
@@ -73,7 +80,6 @@ public class Student {
                 },
                 120);
 
-        // Left Animation
         leftAnimation = new Animation(
                 new Image[] {
                         loadImage("Walking\\Left\\Frame_1.png"),
@@ -81,7 +87,6 @@ public class Student {
                 },
                 120);
 
-        // Right Animation
         rightAnimation = new Animation(
                 new Image[] {
                         loadImage("Walking\\Right\\Frame_1.png"),
@@ -93,90 +98,65 @@ public class Student {
     }
 
     private Image loadImage(String fileName) {
-
         return ImageManager.loadImage(BASE_PATH + fileName);
     }
 
     public void setPosition(double x, double y) {
-
         this.x = x;
         this.y = y;
     }
 
     public void setGameBounds(int width, int height) {
-
         this.gameWidth = width;
         this.gameHeight = height;
     }
 
-    // Movement Controls
+    public void setShooting(boolean value) {
+        shooting = value;
+    }
 
     public void setMovingUp(boolean value) {
-
         movingUp = value;
-
-        if (value) {
+        if (value)
             facingDirection = Direction.UP;
-        }
     }
 
     public void setMovingDown(boolean value) {
-
         movingDown = value;
-
-        if (value) {
+        if (value)
             facingDirection = Direction.DOWN;
-        }
     }
 
     public void setMovingLeft(boolean value) {
-
         movingLeft = value;
-
-        if (value) {
+        if (value)
             facingDirection = Direction.LEFT;
-        }
     }
 
     public void setMovingRight(boolean value) {
-
         movingRight = value;
-
-        if (value) {
+        if (value)
             facingDirection = Direction.RIGHT;
-        }
     }
 
     public void update() {
 
-        // Calculate elapsed time
         long currentTime = System.nanoTime();
-
         long deltaTime = (currentTime - lastUpdateTime) / 1_000_000;
-
         lastUpdateTime = currentTime;
 
         double dx = 0;
         double dy = 0;
 
-        // Calculate Movement
-        if (movingUp) {
+        if (movingUp)
             dy -= speed;
-        }
-
-        if (movingDown) {
+        if (movingDown)
             dy += speed;
-        }
-
-        if (movingLeft) {
+        if (movingLeft)
             dx -= speed;
-        }
-
-        if (movingRight) {
+        if (movingRight)
             dx += speed;
-        }
 
-        // Normalize Diagonal Movement
         if (dx != 0 && dy != 0) {
 
             double diagonalSpeed = speed / Math.sqrt(2);
@@ -185,24 +165,17 @@ public class Student {
             dy = dy > 0 ? diagonalSpeed : -diagonalSpeed;
         }
 
-        // Update Position
         x += dx;
         y += dy;
 
-        // Keep Student Inside Game Window
         x = Math.max(0, Math.min(x, gameWidth - width));
         y = Math.max(0, Math.min(y, gameHeight - height));
 
-        // Check Movement Status
         isMoving = dx != 0 || dy != 0;
 
-        // Update Animation
         if (isMoving) {
-
             getCurrentAnimation().update(deltaTime);
-
         } else {
-
             resetAllAnimations();
         }
     }
@@ -210,26 +183,20 @@ public class Student {
     private Animation getCurrentAnimation() {
 
         switch (facingDirection) {
-
             case UP:
                 return backAnimation;
-
             case DOWN:
                 return frontAnimation;
-
             case LEFT:
                 return leftAnimation;
-
             case RIGHT:
                 return rightAnimation;
-
             default:
                 return frontAnimation;
         }
     }
 
     private void resetAllAnimations() {
-
         frontAnimation.reset();
         backAnimation.reset();
         leftAnimation.reset();
@@ -238,25 +205,35 @@ public class Student {
 
     private Image getCurrentImage() {
 
-        if (isMoving) {
+        if (shooting) {
 
+            switch (facingDirection) {
+                case UP:
+                    return backGunImage;
+                case DOWN:
+                    return frontGunImage;
+                case LEFT:
+                    return leftGunImage;
+                case RIGHT:
+                    return rightGunImage;
+                default:
+                    return frontGunImage;
+            }
+        }
+
+        if (isMoving) {
             return getCurrentAnimation().getCurrentFrame();
         }
 
         switch (facingDirection) {
-
             case UP:
                 return backImage;
-
             case DOWN:
                 return frontImage;
-
             case LEFT:
                 return leftImage;
-
             case RIGHT:
                 return rightImage;
-
             default:
                 return frontImage;
         }
@@ -275,34 +252,50 @@ public class Student {
                 observer);
     }
 
-public Projectile createProjectile() {
+    public Projectile createProjectile() {
 
-    double dx = 0;
-    double dy = 0;
+        double startX = x + width / 2.0;
+        double startY = y + height / 2.0;
 
-    switch (facingDirection) {
+        double dx = 0;
+        double dy = 0;
 
-        case UP:
-            dy = -1;
-            break;
+        switch (facingDirection) {
 
-        case DOWN:
-            dy = 1;
-            break;
+            case UP:
+                dx = 0;
+                dy = -1;
 
-        case LEFT:
-            dx = -1;
-            break;
+                startX = x + width / 2.0;
+                startY = y + height * 0.18;
+                break;
 
-        case RIGHT:
-            dx = 1;
-            break;
+            case DOWN:
+                dx = 0;
+                dy = 1;
+
+                // Front Gun muzzle center
+                startX = x + width * (482.0 / 1024.0);
+                startY = y + height * (274.0 / 1536.0);
+                break;
+
+            case LEFT:
+                dx = -1;
+                dy = 0;
+
+                startX = x + width * 0.27;
+                startY = y + height * 0.48;
+                break;
+
+            case RIGHT:
+                dx = 1;
+                dy = 0;
+
+                startX = x + width * 0.73;
+                startY = y + height * 0.48;
+                break;
+        }
+
+        return new Projectile(startX, startY, dx, dy);
     }
-
-    double startX = x + width / 2.0;
-    double startY = y + height / 2.0;
-
-    return new Projectile(startX, startY, dx, dy);
-}
-
 }

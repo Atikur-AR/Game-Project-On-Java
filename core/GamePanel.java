@@ -1,3 +1,4 @@
+
 package Game_Project.core;
 
 import Game_Project.character.Student;
@@ -16,7 +17,7 @@ import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.Image;
 import java.awt.Color;
-
+import java.awt.Font;
 import java.awt.event.ActionEvent;
 import java.awt.event.KeyEvent;
 import java.awt.Point;
@@ -32,6 +33,7 @@ public class GamePanel extends JPanel {
         private Student student;
 
         private Enemy[] enemies;
+        private boolean[] enemyActive;
 
         private ArrayList<Projectile> projectiles = new ArrayList<>();
 
@@ -43,13 +45,22 @@ public class GamePanel extends JPanel {
 
         private Timer gameTimer;
 
+        private boolean shootingHeld = false;
+        private long lastShotTime = 0;
+
+        private final long SHOOT_DELAY = 500_000_000L;
+
+        private int score = 0;
+
+        private boolean gameOver = false;
+        private boolean gameWon = false;
+
         public GamePanel() {
 
                 background = ImageManager.loadImage(
                                 "E:\\Atikur\\Java\\Game_Project\\Images\\Background.png");
 
                 iict = new IICT();
-
                 student = new Student();
 
                 leftPath = new Path(
@@ -69,69 +80,136 @@ public class GamePanel extends JPanel {
                                 new Point(595, 185),
                                 new Point(508, 161));
 
-                enemies = new Enemy[2];
-
-                enemies[0] = new Enemy(leftPath);
-                enemies[1] = new Enemy(rightPath);
-
                 iict.setPosition(306, 14);
 
                 student.setPosition(450, 120);
-
                 student.setGameBounds(GAME_WIDTH, GAME_HEIGHT);
+
+                createEnemies();
 
                 setFocusable(true);
 
                 setupMovementKeys();
 
-                gameTimer = new Timer(16, e -> {
-
-                        student.update();
-
-                        for (Enemy enemy : enemies) {
-                                enemy.update();
-                        }
-
-                        Iterator<Projectile> iterator = projectiles.iterator();
-
-                        while (iterator.hasNext()) {
-
-                                Projectile projectile = iterator.next();
-
-                                projectile.update();
-
-                                if (!projectile.isActive()) {
-                                        iterator.remove();
-                                }
-                        }
-
-                        repaint();
-                });
-
+                gameTimer = new Timer(16, e -> updateGame());
                 gameTimer.start();
         }
 
-        private void drawPathDebug(Graphics2D g2, Path path) {
+        private void createEnemies() {
 
-                g2.setColor(Color.RED);
+                enemies = new Enemy[2];
+                enemyActive = new boolean[2];
 
-                for (int i = 0; i < path.getPointCount(); i++) {
+                enemies[0] = new Enemy(leftPath);
+                enemies[1] = new Enemy(rightPath);
 
-                        Point point = path.getPoint(i);
+                enemyActive[0] = true;
+                enemyActive[1] = true;
+        }
 
-                        g2.fillOval(point.x - 4, point.y - 4, 8, 8);
+        private void updateGame() {
 
-                        if (i > 0) {
+                if (gameOver) {
+                        repaint();
+                        return;
+                }
 
-                                Point previous = path.getPoint(i - 1);
+                student.update();
 
-                                g2.drawLine(
-                                                previous.x,
-                                                previous.y,
-                                                point.x,
-                                                point.y);
+                // Update Enemies
+                for (int i = 0; i < enemies.length; i++) {
+
+                        if (!enemyActive[i]) {
+                                continue;
+                        }
+
+                        enemies[i].update();
+
+                        // Enemy reached IICT
+                        if (enemies[i].hasReachedDestination()) {
+
+                                iict.takeDamage(50);
+                                enemyActive[i] = false;
                         }
                 }
+
+                // Shooting
+                if (shootingHeld) {
+
+                        long currentTime = System.nanoTime();
+
+                        if (lastShotTime == 0 ||
+                                        currentTime - lastShotTime >= SHOOT_DELAY) {
+
+                                projectiles.add(student.createProjectile());
+
+                                lastShotTime = currentTime;
+                        }
+                }
+
+                // Update Projectiles and Check Collision
+                Iterator<Projectile> iterator = projectiles.iterator();
+
+                while (iterator.hasNext()) {
+
+                        Projectile projectile = iterator.next();
+
+                        projectile.update();
+
+                        if (!projectile.isActive()) {
+                                iterator.remove();
+                                continue;
+                        }
+
+                        for (int i = 0; i < enemies.length; i++) {
+
+                                if (!enemyActive[i]) {
+                                        continue;
+                                }
+
+                                if (projectile.getBounds().intersects(
+                                                enemies[i].getBounds())) {
+
+                                        projectile.deactivate();
+                                        enemyActive[i] = false;
+
+                                        score += 10;
+
+                                        break;
+                                }
+                        }
+
+                        if (!projectile.isActive()) {
+                                iterator.remove();
+                        }
+                }
+
+                // Check Game Over
+                if (iict.getHealth() <= 0) {
+
+                        gameOver = true;
+                        gameWon = false;
+                }
+
+                // Check whether all enemies are defeated
+                boolean allEnemiesFinished = true;
+
+                for (boolean active : enemyActive) {
+
+                        if (active) {
+                                allEnemiesFinished = false;
+                                break;
+                        }
+                }
+
+                if (allEnemiesFinished && !gameOver) {
+
+                        gameOver = true;
+
+                        gameWon = score == enemies.length * 10;
+                }
+
+                repaint();
         }
 
         private void setupMovementKeys() {
@@ -184,12 +262,36 @@ public class GamePanel extends JPanel {
                                 () -> student.setMovingRight(true),
                                 () -> student.setMovingRight(false));
 
-                // Attack using Space
-
+                // Shooting
                 bindKey(
                                 KeyEvent.VK_SPACE,
                                 "attack",
-                                () -> projectiles.add(student.createProjectile()),
+                                () -> {
+
+                                        if (!gameOver && !shootingHeld) {
+
+                                                shootingHeld = true;
+                                                student.setShooting(true);
+                                                lastShotTime = 0;
+                                        }
+                                },
+                                () -> {
+
+                                        shootingHeld = false;
+                                        student.setShooting(false);
+                                        lastShotTime = 0;
+                                });
+
+                // Restart
+                bindKey(
+                                KeyEvent.VK_R,
+                                "restart",
+                                () -> {
+
+                                        if (gameOver) {
+                                                restartGame();
+                                        }
+                                },
                                 () -> {
                                 });
         }
@@ -232,6 +334,75 @@ public class GamePanel extends JPanel {
                                 });
         }
 
+        private void restartGame() {
+
+                score = 0;
+
+                gameOver = false;
+                gameWon = false;
+
+                iict.resetHealth();
+
+                projectiles.clear();
+
+                shootingHeld = false;
+                lastShotTime = 0;
+
+                student.setShooting(false);
+                student.setPosition(450, 120);
+
+                createEnemies();
+
+                repaint();
+        }
+
+        private void drawHUD(Graphics2D g2) {
+
+                g2.setColor(new Color(0, 0, 0, 170));
+                g2.fillRoundRect(15, 12, 220, 75, 15, 15);
+
+                g2.setColor(Color.WHITE);
+                g2.setFont(new Font("Arial", Font.BOLD, 18));
+
+                g2.drawString("Score: " + score, 30, 40);
+
+                g2.drawString(
+                                "IICT Health: " + iict.getHealth(),
+                                30,
+                                70);
+        }
+
+        private void drawGameOver(Graphics2D g2) {
+
+                g2.setColor(new Color(0, 0, 0, 190));
+                g2.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+
+                g2.setFont(new Font("Arial", Font.BOLD, 48));
+
+                if (gameWon) {
+
+                        g2.setColor(Color.GREEN);
+                        g2.drawString("YOU WIN!", 365, 230);
+
+                } else {
+
+                        g2.setColor(Color.RED);
+                        g2.drawString("GAME OVER", 340, 230);
+                }
+
+                g2.setColor(Color.WHITE);
+                g2.setFont(new Font("Arial", Font.BOLD, 24));
+
+                g2.drawString("Final Score: " + score, 390, 285);
+
+                g2.setFont(new Font("Arial", Font.PLAIN, 20));
+
+                g2.drawString(
+                                "Press R to Restart",
+                                390,
+                                340);
+        }
+
         @Override
         protected void paintComponent(Graphics g) {
 
@@ -254,18 +425,26 @@ public class GamePanel extends JPanel {
 
                 iict.draw(g2, this);
 
-                drawPathDebug(g2, leftPath);
-                drawPathDebug(g2, rightPath);
+                // Draw Enemies
+                for (int i = 0; i < enemies.length; i++) {
 
-                for (Enemy enemy : enemies) {
-                        enemy.draw(g2, this);
+                        if (enemyActive[i]) {
+                                enemies[i].draw(g2, this);
+                        }
                 }
 
+                // Draw Projectiles
                 for (Projectile projectile : projectiles) {
                         projectile.draw(g2);
                 }
 
                 student.draw(g2, this);
+
+                drawHUD(g2);
+
+                if (gameOver) {
+                        drawGameOver(g2);
+                }
 
                 g2.dispose();
         }
