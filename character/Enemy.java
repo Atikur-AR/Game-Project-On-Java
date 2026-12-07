@@ -20,9 +20,10 @@ public class Enemy {
     private final int width = 60;
     private final int height = 90;
 
-    private final double speed = 1;
+    private double speed;
 
     private final Path path;
+
     private int currentPointIndex = 1;
 
     private boolean reachedDestination = false;
@@ -32,9 +33,10 @@ public class Enemy {
 
     private final int frameDuration = 250;
 
-    public Enemy(Path path) {
+    public Enemy(Path path, double speed) {
 
         this.path = path;
+        this.speed = speed;
 
         walkingFrames = new Image[2];
 
@@ -71,6 +73,7 @@ public class Enemy {
             currentPointIndex++;
 
             if (currentPointIndex >= path.getPointCount()) {
+
                 reachedDestination = true;
                 return;
             }
@@ -91,6 +94,17 @@ public class Enemy {
         }
     }
 
+    public void draw(Graphics g, ImageObserver observer) {
+
+        g.drawImage(
+                walkingFrames[currentFrame],
+                (int) (x - width / 2.0),
+                (int) (y - height),
+                width,
+                height,
+                observer);
+    }
+
     public boolean hasReachedDestination() {
         return reachedDestination;
     }
@@ -104,14 +118,11 @@ public class Enemy {
                 height);
     }
 
-    public void draw(Graphics g, ImageObserver observer) {
+    public void setSpeed(double speed) {
+        this.speed = speed;
+    }
 
-        g.drawImage(
-                walkingFrames[currentFrame],
-                (int) (x - width / 2.0),
-                (int) (y - height),
-                width,
-                height,
-                observer);
+    public double getSpeed() {
+        return speed;
     }
 }

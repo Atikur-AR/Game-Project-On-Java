@@ -7,6 +7,7 @@ import Game_Project.utils.Animation;
 import java.awt.Graphics;
 import java.awt.Image;
 import java.awt.Component;
+import java.awt.Rectangle;
 
 public class Student {
 
@@ -28,6 +29,10 @@ public class Student {
 
     private boolean isMoving;
     private boolean shooting;
+
+    // Student Health
+    private int health = 100;
+    private final int MAX_HEALTH = 100;
 
     private enum Direction {
         UP, DOWN, LEFT, RIGHT
@@ -142,7 +147,9 @@ public class Student {
     public void update() {
 
         long currentTime = System.nanoTime();
+
         long deltaTime = (currentTime - lastUpdateTime) / 1_000_000;
+
         lastUpdateTime = currentTime;
 
         double dx = 0;
@@ -185,12 +192,16 @@ public class Student {
         switch (facingDirection) {
             case UP:
                 return backAnimation;
+
             case DOWN:
                 return frontAnimation;
+
             case LEFT:
                 return leftAnimation;
+
             case RIGHT:
                 return rightAnimation;
+
             default:
                 return frontAnimation;
         }
@@ -210,12 +221,16 @@ public class Student {
             switch (facingDirection) {
                 case UP:
                     return backGunImage;
+
                 case DOWN:
                     return frontGunImage;
+
                 case LEFT:
                     return leftGunImage;
+
                 case RIGHT:
                     return rightGunImage;
+
                 default:
                     return frontGunImage;
             }
@@ -228,12 +243,16 @@ public class Student {
         switch (facingDirection) {
             case UP:
                 return backImage;
+
             case DOWN:
                 return frontImage;
+
             case LEFT:
                 return leftImage;
+
             case RIGHT:
                 return rightImage;
+
             default:
                 return frontImage;
         }
@@ -252,6 +271,7 @@ public class Student {
                 observer);
     }
 
+    // Create Projectile
     public Projectile createProjectile() {
 
         double startX = x + width / 2.0;
@@ -274,7 +294,6 @@ public class Student {
                 dx = 0;
                 dy = 1;
 
-                // Front Gun muzzle center
                 startX = x + width * (482.0 / 1024.0);
                 startY = y + height * (274.0 / 1536.0);
                 break;
@@ -297,5 +316,57 @@ public class Student {
         }
 
         return new Projectile(startX, startY, dx, dy);
+    }
+
+    // Student Health System
+    public void takeDamage(int damage) {
+        health = Math.max(0, health - damage);
+    }
+
+    public int getHealth() {
+        return health;
+    }
+
+    public int getMaxHealth() {
+        return MAX_HEALTH;
+    }
+
+    public void resetHealth() {
+        health = MAX_HEALTH;
+    }
+
+    // Collision Bounds
+    public Rectangle getBounds() {
+        return new Rectangle(
+                (int) x,
+                (int) y,
+                width,
+                height);
+    }
+
+    // Position getters for Student Health Bar
+    public double getX() {
+        return x;
+    }
+
+    public double getY() {
+        return y;
+    }
+
+    // Reset controls after game restart
+    public void resetControls() {
+
+        movingUp = false;
+        movingDown = false;
+        movingLeft = false;
+        movingRight = false;
+
+        shooting = false;
+        isMoving = false;
+
+        facingDirection = Direction.DOWN;
+
+        lastUpdateTime = System.nanoTime();
+        resetAllAnimations();
     }
 }
